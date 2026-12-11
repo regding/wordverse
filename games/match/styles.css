@@ -1,0 +1,127 @@
+.match-page { width: 100%; }
+
+#screen-play { flex: 1; flex-direction: column; gap: 10px; padding-top: 14px; min-height: 0; }
+
+.match-timer { height: 8px; flex: none; }
+
+.board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(86px, 1fr);
+  gap: 10px;
+  min-height: 0;
+  padding: 4px 0;
+}
+
+.card {
+  position: relative;
+  border: 0;
+  background: none;
+  perspective: 900px;
+  min-height: 0;
+  padding: 0;
+}
+
+.card-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .38s cubic-bezier(.2, .7, .2, 1);
+  border-radius: 14px;
+}
+
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  backface-visibility: hidden;
+  overflow: hidden;
+  text-align: center;
+  word-break: break-word;
+}
+
+.card-back {
+  background:
+    radial-gradient(120px 90px at 30% 15%, rgba(52, 211, 153, .16), transparent 70%),
+    linear-gradient(145deg, #151d35, #0d1222);
+  color: var(--dim);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.card-back::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(52, 211, 153, .12);
+  border-radius: 9px;
+}
+
+.card-front {
+  transform: rotateY(180deg);
+  background: linear-gradient(145deg, rgba(52, 211, 153, .14), rgba(34, 211, 238, .06));
+  border-color: rgba(52, 211, 153, .35);
+  font-size: clamp(13px, 1.7vw, 18px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.card-front.zh {
+  background: linear-gradient(145deg, rgba(34, 211, 238, .14), rgba(167, 139, 250, .06));
+  border-color: rgba(34, 211, 238, .35);
+  color: #d8fbff;
+}
+
+.card.matched .card-front {
+  border-color: rgba(251, 191, 36, .55);
+  box-shadow: 0 0 24px -8px rgba(251, 191, 36, .6);
+}
+
+.card.matched { animation: matched .45s ease both; }
+.card.wrong .card-front { border-color: var(--red); box-shadow: 0 0 20px -6px var(--red); }
+
+@keyframes matched {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.board-hint { color: var(--dim); font-size: 11px; text-align: center; letter-spacing: .08em; min-height: 16px; }
+
+#screen-play .hud-hearts { align-items: baseline; gap: 4px; color: var(--accent); }
+#screen-play .hud-hearts b { font-size: 22px; font-variant-numeric: tabular-nums; }
+#screen-play .hud-hearts span { color: var(--dim); font-size: 10px; }
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  width: min(720px, 100%);
+  margin-top: 24px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 14px;
+}
+
+.rules > div { display: flex; gap: 10px; align-items: center; padding: 13px 15px; background: rgba(10, 14, 30, .82); text-align: left; }
+.rules b { color: var(--accent); font-size: 10px; letter-spacing: .08em; }
+.rules p { color: var(--dim); font-size: 11.5px; line-height: 1.5; }
+
+.start-btn { margin-top: 24px; min-width: 200px; }
+
+@media (max-width: 680px) {
+  .board { gap: 7px; grid-auto-rows: minmax(64px, 1fr); }
+  .card-face { border-radius: 11px; padding: 5px; }
+  .card-front { font-size: clamp(11px, 3.2vw, 15px); }
+  .card-back { font-size: 20px; }
+  .rules { grid-template-columns: 1fr; }
+  #screen-play .hud-item { min-width: 44px; padding: 0 6px; }
+}

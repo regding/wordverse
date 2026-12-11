@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Wordverse 单词宇宙：10 款玩法各异的背单词游戏。流星、翻牌、拼写、贪吃蛇、宾果、决斗、字母工坊、赛车、找词与侦探。">
+  <title>Wordverse · 单词宇宙</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23a78bfa'/%3E%3Cstop offset='.75' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%23221650'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Wordverse 首页">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span>WORDVERSE</span>
+      </a>
+      <div class="top-actions">
+        <a class="ghost-btn top-github" href="https://github.com/regding/wordverse" target="_blank" rel="noopener">GitHub ↗</a>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效" title="音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Vocabulary Arcade · 10 Games</p>
+        <h1>单词<span class="grad">宇宙</span></h1>
+        <p class="lead">十个玩法各异的背单词游戏。流星、翻牌、拼写、贪吃蛇、宾果、决斗、字母工坊、赛车、找词与侦探——总有一种让你记住它。</p>
+        <div class="hero-actions">
+          <button class="primary-btn" id="btn-random">🎲 随机开一局</button>
+          <a class="ghost-btn" href="#games">浏览全部 10 款</a>
+        </div>
+        <div class="stat-strip" aria-label="系列累计数据">
+          <div><b id="stat-games">0</b><span>累计对局</span></div>
+          <div><b id="stat-correct">0</b><span>累计答对</span></div>
+          <div><b id="stat-accuracy">—</b><span>系列正确率</span></div>
+          <div><b id="stat-mistakes">0</b><span>待复习错词</span></div>
+        </div>
+      </div>
+
+      <aside class="daily-card panel">
+        <p class="eyebrow">Word of the day</p>
+        <div class="daily-word-row">
+          <b id="daily-word">planet</b>
+          <button class="icon-btn" id="daily-speak" aria-label="朗读今日单词">🔊</button>
+        </div>
+        <p class="daily-zh" id="daily-zh">行星</p>
+        <p class="daily-note">每天一个词，点喇叭跟读。今天的词也会出现在游戏里。</p>
+        <div class="daily-orbit" aria-hidden="true"><span></span></div>
+      </aside>
+    </section>
+
+    <section class="games-section" id="games">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Choose your game</p>
+          <h2>十种背单词方式</h2>
+        </div>
+        <div class="filters" role="group" aria-label="按玩法筛选">
+          <button class="filter active" data-filter="all">全部</button>
+          <button class="filter" data-filter="action">动作</button>
+          <button class="filter" data-filter="memory">记忆</button>
+          <button class="filter" data-filter="puzzle">解谜</button>
+          <button class="filter" data-filter="strategy">策略</button>
+          <button class="filter" data-filter="race">竞速</button>
+        </div>
+      </div>
+
+      <div class="game-grid" id="game-grid">
+        <a class="game-card" data-game="wordfall" data-category="action" style="--accent: #a78bfa; --accent-2: #22d3ee" href="games/wordfall/">
+          <span class="card-index">01</span>
+          <span class="card-icon" aria-hidden="true">☄️</span>
+          <span class="card-genre">动作 · 反应</span>
+          <h2>单词流星雨</h2>
+          <span class="card-en">Wordfall</span>
+          <p>守住星球，击碎坠落的单词。连击、金色流星与 Boss 战。</p>
+          <span class="card-foot"><span>最佳 <b data-best="wordfall">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="match" data-category="memory" style="--accent: #34d399; --accent-2: #22d3ee" href="games/match/">
+          <span class="card-index">02</span>
+          <span class="card-icon" aria-hidden="true">🃏</span>
+          <span class="card-genre">记忆 · 配对</span>
+          <h2>词义连连看</h2>
+          <span class="card-en">Word Match</span>
+          <p>翻开卡片，把英文和中文配成一对。记住位置，连击翻倍。</p>
+          <span class="card-foot"><span>最佳 <b data-best="match">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="spell" data-category="puzzle" style="--accent: #fbbf24; --accent-2: #f97316" href="games/spell/">
+          <span class="card-index">03</span>
+          <span class="card-icon" aria-hidden="true">⌨️</span>
+          <span class="card-genre">打字 · 拼写</span>
+          <h2>拼写风暴</h2>
+          <span class="card-en">Spell Rush</span>
+          <p>看中文，敲出英文。60 秒内拼得越快，分数越高。</p>
+          <span class="card-foot"><span>最佳 <b data-best="spell">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="snake" data-category="action" style="--accent: #22d3ee; --accent-2: #34d399" href="games/snake/">
+          <span class="card-index">04</span>
+          <span class="card-icon" aria-hidden="true">🐍</span>
+          <span class="card-genre">街机 · 走位</span>
+          <h2>贪吃词蛇</h2>
+          <span class="card-en">Word Snake</span>
+          <p>操控词蛇，吃掉与中文释义匹配的英文球。越长越难。</p>
+          <span class="card-foot"><span>最佳 <b data-best="snake">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="bingo" data-category="strategy" style="--accent: #f472b6; --accent-2: #a78bfa" href="games/bingo/">
+          <span class="card-index">05</span>
+          <span class="card-icon" aria-hidden="true">🎟️</span>
+          <span class="card-genre">棋盘 · 眼力</span>
+          <h2>单词宾果</h2>
+          <span class="card-en">Word Bingo</span>
+          <p>听中文释义，在 5×5 词板上圈出对应英文。连成线就 Bingo。</p>
+          <span class="card-foot"><span>最佳 <b data-best="bingo">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="duel" data-category="strategy" style="--accent: #fb7185; --accent-2: #fbbf24" href="games/duel/">
+          <span class="card-index">06</span>
+          <span class="card-icon" aria-hidden="true">⚔️</span>
+          <span class="card-genre">策略 · 回合制</span>
+          <h2>词汇决斗</h2>
+          <span class="card-en">Word Duel</span>
+          <p>答对就出招，答错就挨打。用连击、治疗和重击打败三只怪兽。</p>
+          <span class="card-foot"><span>最佳 <b data-best="duel">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="anagram" data-category="puzzle" style="--accent: #c084fc; --accent-2: #f472b6" href="games/anagram/">
+          <span class="card-index">07</span>
+          <span class="card-icon" aria-hidden="true">🔤</span>
+          <span class="card-genre">解谜 · 字母</span>
+          <h2>字母工坊</h2>
+          <span class="card-en">Anagram Forge</span>
+          <p>把打乱的字母拼回单词。提示与洗牌，都是工坊的工具。</p>
+          <span class="card-foot"><span>最佳 <b data-best="anagram">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="race" data-category="race" style="--accent: #f59e0b; --accent-2: #22d3ee" href="games/race/">
+          <span class="card-index">08</span>
+          <span class="card-icon" aria-hidden="true">🏎️</span>
+          <span class="card-genre">竞速 · 抢答</span>
+          <h2>词速赛车</h2>
+          <span class="card-en">Word Race</span>
+          <p>答对加速，答错被对手反超。和 AI 赛车手抢第一个冲线。</p>
+          <span class="card-foot"><span>最佳 <b data-best="race">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="search" data-category="puzzle" style="--accent: #60a5fa; --accent-2: #34d399" href="games/search/">
+          <span class="card-index">09</span>
+          <span class="card-icon" aria-hidden="true">🔎</span>
+          <span class="card-genre">解谜 · 找词</span>
+          <h2>单词猎手</h2>
+          <span class="card-en">Word Search</span>
+          <p>在字母矩阵里拖出目标单词。八个方向，限时找出全部。</p>
+          <span class="card-foot"><span>最佳 <b data-best="search">0</b></span><span class="arrow">→</span></span>
+        </a>
+
+        <a class="game-card" data-game="detective" data-category="strategy" style="--accent: #94a3b8; --accent-2: #fbbf24" href="games/detective/">
+          <span class="card-index">10</span>
+          <span class="card-icon" aria-hidden="true">🕵️</span>
+          <span class="card-genre">推理 · 线索</span>
+          <h2>单词侦探</h2>
+          <span class="card-en">Word Detective</span>
+          <p>四条线索，四名嫌疑词。线索越少就破案，赏金越高。</p>
+          <span class="card-foot"><span>最佳 <b data-best="detective">0</b></span><span class="arrow">→</span></span>
+        </a>
+      </div>
+
+      <p class="empty-filter" id="empty-filter" hidden>这个分类暂时没有游戏。</p>
+    </section>
+
+    <footer class="hub-footer">
+      <span>Wordverse · 本地存档 · 离线可玩</span>
+      <span>10 games · 194 words · <a href="https://github.com/regding/wordverse" target="_blank" rel="noopener">GitHub</a></span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./hub.js"></script>
+</body>
+</html>

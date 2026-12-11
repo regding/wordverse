@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Wordfall browser smoke test</title>
+  <style>
+    body { font-family: ui-monospace, monospace; background: #0b0e14; color: #dbe4ff; padding: 16px; }
+    iframe { position: fixed; right: 0; bottom: 0; width: 640px; height: 480px; opacity: .18; pointer-events: none; border: 0; }
+    pre { white-space: pre-wrap; font-size: 13px; line-height: 1.7; }
+    .pass { color: #34d399; } .fail { color: #fb7185; }
+  </style>
+</head>
+<body>
+  <h1>Wordfall browser smoke test</h1>
+  <pre id="result">running…</pre>
+  <iframe id="app" src="../games/wordfall/" title="Wordfall app"></iframe>
+  <script>
+    const lines = [];
+    let failed = false;
+
+    function check(name, condition, extra = '') {
+      if (!condition) failed = true;
+      lines.push(`${condition ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`);
+    }
+
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function run() {
+      const frame = document.getElementById('app');
+      if (frame.contentDocument?.readyState !== 'complete') {
+        await new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+      }
+      await wait(500);
+
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      const api = win.__wordfall;
+      check('app loaded and ready', doc.body.dataset.appReady === '1');
+      check('exposed debug API', Boolean(api && api.startGame && api.getState));
+      check('menu is first screen', doc.getElementById('screen-menu').classList.contains('is-active'));
+
+      api.startGame('campaign');
+      await wait(120);
+      let s = api.getState();
+      check('campaign starts', s.status === 'playing' && s.screen === 'game' && s.mode === 'campaign');
+      check('four unique options', s.options.length === 4 && new Set(s.options).size === 4);
+      check('answer index valid', s.answerIndex >= 0 && s.answerIndex < 4);
+      const firstWord = s.word;
+
+      api.chooseAnswer(s.answerIndex);
+      await wait(900);
+      s = api.getState();
+      check('correct answer scores', s.score > 0 && s.correct === 1 && s.combo === 1, `score=${s.score}`);
+      check('advances to next question', s.word !== firstWord || s.status !== 'playing');
+
+      const bad = (s.answerIndex + 1) % 4;
+      api.chooseAnswer(bad);
+      await wait(1750);
+      s = api.getState();
+      check('wrong answer costs a heart', s.hearts === 2 && s.wrong === 1 && s.combo === 0, `hearts=${s.hearts}`);
+
+      const mistakes = JSON.parse(win.localStorage.getItem('wordfall.v1.mistakes') || '{}');
+      check('wrong word saved to mistake bank', Object.keys(mistakes).length >= 1, `${Object.keys(mistakes).length} word(s)`);
+
+      s = api.getState();
+      api.useHint();
+      await wait(80);
+      const dimmed = doc.querySelectorAll('.opt.dimmed').length;
+      s = api.getState();
+      check('hint removes two distractor options', dimmed === 2, `dimmed=${dimmed}`);
+      check('hint charge consumed', s.abilities.hint === 0);
+
+      api.useFreeze();
+      await wait(80);
+      s = api.getState();
+      check('freeze charge consumed', s.abilities.freeze === 0);
+      check('freeze visual state active', doc.getElementById('btn-freeze').classList.contains('frozen'));
+
+      doc.getElementById('btn-pause').click();
+      await wait(80);
+      check('pause overlay opens', !doc.getElementById('pause-overlay').hidden);
+      doc.getElementById('btn-resume').click();
+      await wait(80);
+      check('pause overlay closes', doc.getElementById('pause-overlay').hidden);
+
+      api.startGame('sprint');
+      await wait(300);
+      s = api.getState();
+      check('sprint starts without hearts', s.mode === 'sprint' && s.hearts === 0 && s.sprintLeft <= 60, `hearts=${s.hearts} left=${s.sprintLeft.toFixed(1)}`);
+      check('sprint hides heart display', doc.getElementById('hud-hearts').hidden);
+      check('sprint timer visible', !doc.getElementById('sprint-timer').hidden);
+      const before = s.sprintLeft;
+      api.chooseAnswer((s.answerIndex + 1) % 4);
+      await wait(200);
+      s = api.getState();
+      check('sprint wrong answer subtracts time', s.sprintLeft < before - 2.5, `left=${s.sprintLeft.toFixed(1)}`);
+
+      api.startGame('review');
+      await wait(150);
+      s = api.getState();
+      check('review starts from mistake bank', s.mode === 'review' && s.reviewLeft >= 1, `left=${s.reviewLeft}`);
+      if (s.reviewLeft > 0) {
+        const beforeReview = s.reviewLeft;
+        api.chooseAnswer(s.answerIndex);
+        await wait(950);
+        s = api.getState();
+        check('review correct clears one mistake', s.reviewLeft === beforeReview - 1 || s.screen === 'over', `before=${beforeReview} left=${s.reviewLeft}`);
+      }
+
+      api.startGame('campaign');
+      await wait(120);
+      for (let i = 0; i < 3; i += 1) {
+        s = api.getState();
+        api.chooseAnswer((s.answerIndex + 1) % 4);
+        await wait(1750);
+      }
+      s = api.getState();
+      check('three wrong answers end the run', s.screen === 'over' && s.status === 'gameover');
+      check('result screen shows score and stats', doc.getElementById('over-score').textContent !== '0' || doc.getElementById('over-correct').textContent === '0');
+      check('result screen has replay button', doc.getElementById('btn-again').textContent.length > 0);
+
+      document.body.dataset.result = failed ? 'FAIL' : 'PASS';
+      document.title = failed ? 'SMOKE FAIL' : 'SMOKE PASS';
+      document.getElementById('result').innerHTML = lines
+        .map((line) => `<span class="${line.startsWith('PASS') ? 'pass' : 'fail'}">${line}</span>`)
+        .join('\n');
+    }
+
+    run().catch((error) => {
+      failed = true;
+      lines.push(`FAIL  uncaught: ${error && error.stack ? error.stack : error}`);
+      document.body.dataset.result = 'FAIL';
+      document.title = 'SMOKE FAIL';
+      document.getElementById('result').textContent = lines.join('\n');
+    });
+  </script>
+</body>
+</html>

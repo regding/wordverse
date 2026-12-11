@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Spell Rush 拼写风暴：看中文，在 60 秒内敲出英文单词。">
+  <title>拼写风暴 · Spell Rush</title>
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body style="--accent: #fbbf24; --accent-2: #f97316">
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../../"><span class="brand-orb"></span><span>WORDVERSE</span></a>
+      <a class="back-link" href="../../">← 游戏库</a>
+      <div class="top-actions">
+        <span class="game-chip">Game 03</span>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="screen active center-screen" id="screen-intro">
+      <p class="eyebrow">Typing · Spelling</p>
+      <h1>拼写<span class="grad">风暴</span></h1>
+      <p class="lead">看中文释义，在六十秒内敲出正确的英文单词。答对加时，答错扣时；手速就是分数。</p>
+      <div class="stat-strip">
+        <div><b id="best-score">0</b><span>最佳分数</span></div>
+        <div><b id="plays">0</b><span>已玩局数</span></div>
+        <div><b>60s</b><span>每局时间</span></div>
+      </div>
+      <div class="rules panel">
+        <div><b>01</b><p>输入英文，按 Enter 或点击「提交」。</p></div>
+        <div><b>02</b><p>答对 +1.5 秒并累积连击，答错 -3 秒。</p></div>
+        <div><b>03</b><p>「提示」会揭示一个字母，但扣 2 秒。</p></div>
+      </div>
+      <button class="primary-btn start-btn" id="btn-start">开始拼写</button>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+        <div class="hud-item"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-item hot"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-item"><span>答对</span><b id="hud-correct">0</b></div>
+        <div class="hud-hearts"><b id="hud-time">60.0</b><span>秒</span></div>
+      </div>
+      <div class="timer-bar"><div class="bar-fill" id="time-fill"></div></div>
+
+      <div class="storm-stage">
+        <div class="prompt-card">
+          <p class="prompt-label">写出这个中文的英文</p>
+          <h2 id="prompt-zh">行星</h2>
+          <div class="slots" id="slots" aria-label="单词字母数"></div>
+          <p class="prompt-meta" id="prompt-meta">6 个字母 · 首字母 P</p>
+        </div>
+
+        <form class="answer-form" id="answer-form" autocomplete="off">
+          <input id="answer-input" class="answer-input" type="text" inputmode="latin" spellcheck="false" autocapitalize="none" placeholder="输入英文单词…" aria-label="输入英文单词">
+          <button class="primary-btn" type="submit" id="btn-submit">提交</button>
+        </form>
+        <div class="answer-feedback" id="answer-feedback" aria-live="polite"></div>
+        <div class="spell-actions">
+          <button class="ghost-btn" id="btn-hint" type="button">💡 提示 <span class="keycap">H</span></button>
+          <span class="spell-tip">按 Enter 提交 · 空格暂停</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-over">
+      <div class="result-card">
+        <p class="eyebrow">Sprint Complete</p>
+        <h2 id="over-title">时间到</h2>
+        <p class="result-sub" id="over-sub">风暴停了，单词留下了。</p>
+        <div class="result-score"><span>本局得分</span><b id="over-score">0</b><em id="new-best" hidden>New Best</em></div>
+        <div class="result-grid">
+          <div><b id="over-correct">0</b><span>拼对单词</span></div>
+          <div><b id="over-acc">0%</b><span>拼写准确率</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+          <div><b id="over-speed">0</b><span>每分钟词数</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btn-again">再来一局</button>
+          <a class="ghost-btn" href="../../">返回游戏库</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="overlay-panel">
+      <p class="eyebrow">Paused</p>
+      <h2>暂停</h2>
+      <p class="muted">风暴暂时停歇。</p>
+      <button class="primary-btn" id="btn-resume">继续拼写</button>
+      <button class="ghost-btn" id="btn-quit">结束本局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

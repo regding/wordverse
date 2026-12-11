@@ -1,0 +1,109 @@
+#screen-play { flex: 1; flex-direction: column; gap: 9px; padding-top: 12px; min-height: 0; }
+
+.case-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 12px;
+  min-height: 0;
+}
+
+.case-file {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 18px;
+  border: 1px solid rgba(148, 163, 184, .28);
+  border-radius: 20px;
+  background:
+    linear-gradient(150deg, rgba(148, 163, 184, .08), transparent 55%),
+    rgba(13, 17, 32, .84);
+  position: relative;
+  overflow: hidden;
+}
+.case-file::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  bottom: -30px;
+  width: 150px;
+  height: 150px;
+  border: 1px solid rgba(251, 191, 36, .1);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.case-head { display: flex; justify-content: space-between; align-items: center; color: var(--dim); font-size: 10px; letter-spacing: .14em; }
+.case-stamp { padding: 4px 8px; border: 1px solid rgba(251, 191, 36, .35); border-radius: 5px; color: var(--gold); font-weight: 800; }
+#case-timer { color: var(--accent); font-variant-numeric: tabular-nums; }
+.case-file h2 { font-size: 17px; letter-spacing: -.01em; color: var(--muted); }
+
+.clue-list { display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.clue-item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .025);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  animation: rise .35s ease both;
+}
+.clue-item b { color: var(--gold); }
+.clue-item.locked { color: var(--dim); border-style: dashed; }
+
+.case-file .ghost-btn { align-self: flex-start; padding: 8px 12px; font-size: 11.5px; }
+.case-progress { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.case-progress .bar-fill { background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+
+.suspect-board { display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+.suspect-head { display: flex; justify-content: space-between; color: var(--dim); font-size: 10px; letter-spacing: .1em; }
+.suspects { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+.suspect {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, .04), transparent 55%),
+    var(--panel);
+  color: var(--text);
+  text-align: left;
+  transition: transform .16s, border-color .16s, background .16s;
+}
+.suspect:hover:not(:disabled), .suspect:focus-visible:not(:disabled) { transform: translateY(-3px); border-color: rgba(251, 191, 36, .5); background: rgba(251, 191, 36, .06); outline: none; }
+.suspect .num { color: var(--dim); font-size: 9px; letter-spacing: .1em; }
+.suspect b { font-size: clamp(17px, 2.4vw, 24px); letter-spacing: -.01em; }
+.suspect small { color: var(--dim); font-size: 9.5px; letter-spacing: .06em; }
+.suspect.correct { border-color: rgba(52, 211, 153, .8); background: rgba(16, 78, 58, .72); }
+.suspect.wrong { border-color: rgba(251, 113, 133, .8); background: rgba(88, 20, 34, .72); }
+.suspect:disabled { cursor: default; }
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  width: min(720px, 100%);
+  margin-top: 24px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 14px;
+}
+.rules > div { display: flex; gap: 10px; align-items: center; padding: 13px 15px; background: rgba(10, 14, 30, .82); text-align: left; }
+.rules b { color: var(--accent); font-size: 10px; }
+.rules p { color: var(--dim); font-size: 11.5px; line-height: 1.5; }
+.start-btn { margin-top: 24px; min-width: 200px; }
+
+@media (max-width: 760px) {
+  .case-layout { grid-template-columns: 1fr; }
+  .case-file { padding: 13px; }
+  .suspects { grid-template-columns: repeat(2, 1fr); }
+  .suspect { padding: 10px; }
+  .rules { grid-template-columns: 1fr; }
+  #screen-play .hud-item { min-width: 42px; padding: 0 5px; }
+}

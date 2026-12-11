@@ -1,0 +1,120 @@
+#screen-play { flex: 1; flex-direction: column; gap: 10px; padding-top: 14px; }
+
+#screen-play .hud-hearts { align-items: baseline; gap: 4px; color: var(--accent); }
+#screen-play .hud-hearts b { font-size: 22px; font-variant-numeric: tabular-nums; }
+#screen-play .hud-hearts span { color: var(--dim); font-size: 10px; }
+
+.storm-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px 0;
+  position: relative;
+}
+
+.storm-stage::before {
+  content: "";
+  position: absolute;
+  inset: 4% 8%;
+  background:
+    radial-gradient(520px 260px at 50% 35%, rgba(251, 191, 36, .13), transparent 68%),
+    radial-gradient(420px 240px at 20% 80%, rgba(249, 115, 22, .08), transparent 70%);
+  pointer-events: none;
+}
+
+.prompt-card {
+  position: relative;
+  width: min(620px, 100%);
+  padding: 30px 26px 24px;
+  border: 1px solid rgba(251, 191, 36, .28);
+  border-radius: 24px;
+  background:
+    linear-gradient(150deg, rgba(251, 191, 36, .08), transparent 50%),
+    rgba(13, 17, 32, .86);
+  box-shadow: 0 30px 70px -30px #000;
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
+.prompt-label { color: var(--dim); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+.prompt-card h2 { margin-top: 10px; font-size: clamp(38px, 7vw, 64px); letter-spacing: -.04em; line-height: 1.08; }
+.prompt-card h2 .en { display: block; color: var(--accent); font-size: .4em; letter-spacing: .06em; margin-top: 8px; }
+
+.slots { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 18px; min-height: 34px; }
+.slot {
+  width: 26px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2px solid rgba(251, 191, 36, .35);
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.slot.revealed { color: var(--text); }
+.prompt-meta { margin-top: 10px; color: var(--dim); font-size: 11px; letter-spacing: .08em; }
+
+.answer-form {
+  position: relative;
+  display: flex;
+  gap: 9px;
+  width: min(620px, 100%);
+}
+
+.answer-input {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(251, 191, 36, .3);
+  border-radius: 14px;
+  background: rgba(8, 11, 22, .9);
+  color: var(--text);
+  font: 700 clamp(20px, 3vw, 28px)/1 var(--font);
+  letter-spacing: .08em;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.answer-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(251, 191, 36, .1); }
+.answer-input.wrong { border-color: var(--red); box-shadow: 0 0 0 4px rgba(251, 113, 133, .12); animation: shake .35s ease; }
+.answer-input.correct { border-color: var(--green); box-shadow: 0 0 0 4px rgba(52, 211, 153, .12); }
+
+.answer-form .primary-btn { padding: 0 22px; white-space: nowrap; }
+
+.answer-feedback { min-height: 24px; color: var(--muted); font-size: 13px; letter-spacing: .04em; }
+.answer-feedback.good { color: var(--green); }
+.answer-feedback.bad { color: var(--red); }
+
+.spell-actions { display: flex; align-items: center; gap: 12px; width: min(620px, 100%); }
+.spell-actions .ghost-btn { padding: 8px 12px; font-size: 12px; }
+.spell-tip { margin-left: auto; color: var(--dim); font-size: 10.5px; letter-spacing: .06em; }
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  width: min(720px, 100%);
+  margin-top: 24px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 14px;
+}
+.rules > div { display: flex; gap: 10px; align-items: center; padding: 13px 15px; background: rgba(10, 14, 30, .82); text-align: left; }
+.rules b { color: var(--accent); font-size: 10px; }
+.rules p { color: var(--dim); font-size: 11.5px; line-height: 1.5; }
+
+.start-btn { margin-top: 24px; min-width: 200px; }
+
+@media (max-width: 680px) {
+  .prompt-card { padding: 22px 16px 18px; }
+  .prompt-card h2 { font-size: clamp(32px, 10vw, 46px); }
+  .answer-form { flex-direction: column; }
+  .answer-form .primary-btn { padding: 13px; }
+  .rules { grid-template-columns: 1fr; }
+  .spell-tip { display: none; }
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Word Bingo 单词宾果：听中文释义，在 5×5 词板上圈出英文，连成线就 Bingo。">
+  <title>单词宾果 · Word Bingo</title>
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body style="--accent: #f472b6; --accent-2: #a78bfa">
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../../"><span class="brand-orb"></span><span>WORDVERSE</span></a>
+      <a class="back-link" href="../../">← 游戏库</a>
+      <div class="top-actions">
+        <span class="game-chip">Game 05</span>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="screen active center-screen" id="screen-intro">
+      <p class="eyebrow">Board · Bingo</p>
+      <h1>单词<span class="grad">宾果</span></h1>
+      <p class="lead">看中文释义，在 5×5 词板上圈出对应的英文单词。连成一行、一列或斜线，就喊 Bingo。</p>
+      <div class="stat-strip">
+        <div><b id="best-score">0</b><span>最佳分数</span></div>
+        <div><b id="plays">0</b><span>已玩局数</span></div>
+        <div><b>3</b><span>目标 Bingo</span></div>
+      </div>
+      <div class="rules panel">
+        <div><b>01</b><p>点对单词：标记词格、累积连击、换下一个释义。</p></div>
+        <div><b>02</b><p>点错：-3 秒，连击清零，记住正确位置。</p></div>
+        <div><b>03</b><p>完成一条线：+500 分、+8 秒。集齐 3 条线获胜。</p></div>
+      </div>
+      <button class="primary-btn start-btn" id="btn-start">开始叫号</button>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+        <div class="hud-item"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-item hot"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-item"><span>Bingo</span><b id="hud-bingo">0/3</b></div>
+        <div class="hud-hearts"><b id="hud-time">90.0</b><span>秒</span></div>
+      </div>
+      <div class="timer-bar"><div class="bar-fill" id="time-fill"></div></div>
+
+      <div class="call-card">
+        <span class="call-label">叫号 · 找到它的英文</span>
+        <b id="call-zh">行星</b>
+        <span class="call-hint" id="call-hint">点词板上对应的英文</span>
+      </div>
+
+      <div class="bingo-board" id="bingo-board" aria-label="单词宾果词板"></div>
+    </section>
+
+    <section class="screen" id="screen-over">
+      <div class="result-card">
+        <p class="eyebrow">Bingo Report</p>
+        <h2 id="over-title">时间到</h2>
+        <p class="result-sub" id="over-sub">差一点就凑齐三条线。</p>
+        <div class="result-score"><span>本局得分</span><b id="over-score">0</b><em id="new-best" hidden>New Best</em></div>
+        <div class="result-grid">
+          <div><b id="over-bingo">0</b><span>完成 Bingo</span></div>
+          <div><b id="over-correct">0</b><span>叫中单词</span></div>
+          <div><b id="over-acc">0%</b><span>命中率</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btn-again">再来一局</button>
+          <a class="ghost-btn" href="../../">返回游戏库</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="overlay-panel">
+      <p class="eyebrow">Paused</p>
+      <h2>暂停</h2>
+      <p class="muted">叫号暂停，词板等你。</p>
+      <button class="primary-btn" id="btn-resume">继续游戏</button>
+      <button class="ghost-btn" id="btn-quit">结束本局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

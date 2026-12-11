@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Anagram Forge 字母工坊：把打乱的字母拼回英文单词。">
+  <title>字母工坊 · Anagram Forge</title>
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body style="--accent: #c084fc; --accent-2: #f472b6">
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../../"><span class="brand-orb"></span><span>WORDVERSE</span></a>
+      <a class="back-link" href="../../">← 游戏库</a>
+      <div class="top-actions">
+        <span class="game-chip">Game 07</span>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="screen active center-screen" id="screen-intro">
+      <p class="eyebrow">Puzzle · Anagram</p>
+      <h1>字母<span class="grad">工坊</span></h1>
+      <p class="lead">把打乱的字母拼回英文单词。点击字母入炉，拼对就能锻出一枚词晶；提示和洗牌都是工坊的工具。</p>
+      <div class="stat-strip">
+        <div><b id="best-score">0</b><span>最佳分数</span></div>
+        <div><b id="plays">0</b><span>已玩局数</span></div>
+        <div><b>90s</b><span>每局时间</span></div>
+      </div>
+      <div class="rules panel">
+        <div><b>01</b><p>点击字母填入空格，拼满自动检验。</p></div>
+        <div><b>02</b><p>拼对得分并累积连击，拼错 -2 秒。</p></div>
+        <div><b>03</b><p>提示揭示下一个字母，洗牌免费，键盘也能敲。</p></div>
+      </div>
+      <button class="primary-btn start-btn" id="btn-start">开始锻造</button>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+        <div class="hud-item"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-item hot"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-item"><span>词晶</span><b id="hud-forged">0</b></div>
+        <div class="hud-hearts"><b id="hud-time">90.0</b><span>秒</span></div>
+      </div>
+      <div class="timer-bar"><div class="bar-fill" id="time-fill"></div></div>
+
+      <div class="forge-stage">
+        <div class="forge-card">
+          <p class="forge-label">锻造目标 · 中文释义</p>
+          <h2 id="forge-zh">行星</h2>
+          <p class="forge-meta" id="forge-meta">6 个字母</p>
+          <div class="answer-slots" id="answer-slots" aria-label="拼写答案"></div>
+        </div>
+        <div class="letter-bank" id="letter-bank" aria-label="可用字母"></div>
+        <div class="forge-actions">
+          <button class="ghost-btn" id="btn-hint">💡 提示 <span class="keycap">H</span></button>
+          <button class="ghost-btn" id="btn-shuffle">🔀 洗牌 <span class="keycap">R</span></button>
+          <button class="ghost-btn" id="btn-clear">⌫ 清空</button>
+          <span class="forge-tip" id="forge-tip">点击字母开始拼写</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-over">
+      <div class="result-card">
+        <p class="eyebrow">Forge Report</p>
+        <h2 id="over-title">时间到</h2>
+        <p class="result-sub" id="over-sub">炉火熄了，字母还在。</p>
+        <div class="result-score"><span>本局得分</span><b id="over-score">0</b><em id="new-best" hidden>New Best</em></div>
+        <div class="result-grid">
+          <div><b id="over-forged">0</b><span>锻出词晶</span></div>
+          <div><b id="over-acc">0%</b><span>拼写准确率</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+          <div><b id="over-time">0</b><span>平均用时</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btn-again">再来一炉</button>
+          <a class="ghost-btn" href="../../">返回游戏库</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="overlay-panel">
+      <p class="eyebrow">Paused</p>
+      <h2>暂停</h2>
+      <p class="muted">炉火暂时封住。</p>
+      <button class="primary-btn" id="btn-resume">继续锻造</button>
+      <button class="ghost-btn" id="btn-quit">结束本局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

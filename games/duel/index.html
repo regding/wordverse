@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Word Duel 词汇决斗：答对出招，答错挨打，用词汇击败三只怪兽。">
+  <title>词汇决斗 · Word Duel</title>
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body style="--accent: #fb7185; --accent-2: #fbbf24">
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../../"><span class="brand-orb"></span><span>WORDVERSE</span></a>
+      <a class="back-link" href="../../">← 游戏库</a>
+      <div class="top-actions">
+        <span class="game-chip">Game 06</span>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="screen active center-screen" id="screen-intro">
+      <p class="eyebrow">Strategy · Turn-based</p>
+      <h1>词汇<span class="grad">决斗</span></h1>
+      <p class="lead">答对就出招，答错就挨打。用连击、重击、治疗和洞察，击败三只越来越强的怪兽。</p>
+      <div class="stat-strip">
+        <div><b id="best-score">0</b><span>最佳分数</span></div>
+        <div><b id="plays">0</b><span>已玩局数</span></div>
+        <div><b>3</b><span>怪兽数量</span></div>
+      </div>
+      <div class="rules panel">
+        <div><b>01</b><p>答对造成伤害，连击越高打得越狠。</p></div>
+        <div><b>02</b><p>答错或超时，怪兽反击并重置连击。</p></div>
+        <div><b>03</b><p>重击 ×2.5、治疗 25、洞察排除两项，省着用。</p></div>
+      </div>
+      <button class="primary-btn start-btn" id="btn-start">进入决斗场</button>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+        <div class="hud-item"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-item hot"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-item"><span>怪兽</span><b id="hud-enemy">1/3</b></div>
+        <div class="hud-hearts"><b id="hud-heavy" hidden>⚡ 重击就绪</b></div>
+      </div>
+
+      <div class="battle">
+        <div class="fighter player-fighter">
+          <div class="fighter-avatar" id="player-avatar">🧙</div>
+          <div class="fighter-info">
+            <span>你</span>
+            <div class="bar-track"><div class="bar-fill" id="player-hp-fill"></div></div>
+            <small id="player-hp-text">60 / 60</small>
+          </div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter enemy-fighter" id="enemy-fighter">
+          <div class="fighter-avatar" id="enemy-avatar">👾</div>
+          <div class="fighter-info">
+            <span id="enemy-name">迷雾史莱姆</span>
+            <div class="bar-track"><div class="bar-fill enemy-fill" id="enemy-hp-fill"></div></div>
+            <small id="enemy-hp-text">36 / 36</small>
+          </div>
+        </div>
+        <div class="damage-layer" id="damage-layer"></div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-head">
+          <span id="question-tier">TIER 1 · 回合 1</span>
+          <span class="question-timer" id="question-timer">20.0s</span>
+        </div>
+        <h2 id="question-word">word</h2>
+        <div class="options duel-options" id="options"></div>
+        <div class="duel-abilities">
+          <button class="ability" id="btn-heavy">⚡ 重击 <b id="heavy-count">2</b></button>
+          <button class="ability" id="btn-heal">✚ 治疗 <b id="heal-count">1</b></button>
+          <button class="ability" id="btn-insight">👁 洞察 <b id="insight-count">1</b></button>
+          <span class="duel-log" id="duel-log">选择正确的中文释义出招</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-over">
+      <div class="result-card">
+        <p class="eyebrow">Duel Report</p>
+        <h2 id="over-title">决斗失败</h2>
+        <p class="result-sub" id="over-sub">怪兽还在决斗场里等你。</p>
+        <div class="result-score"><span>本局得分</span><b id="over-score">0</b><em id="new-best" hidden>New Best</em></div>
+        <div class="result-grid">
+          <div><b id="over-enemies">0</b><span>击败怪兽</span></div>
+          <div><b id="over-correct">0</b><span>答对回合</span></div>
+          <div><b id="over-acc">0%</b><span>命中率</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btn-again">再战一场</button>
+          <a class="ghost-btn" href="../../">返回游戏库</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="overlay-panel">
+      <p class="eyebrow">Paused</p>
+      <h2>暂停</h2>
+      <p class="muted">怪兽也在喘气。</p>
+      <button class="primary-btn" id="btn-resume">继续决斗</button>
+      <button class="ghost-btn" id="btn-quit">结束本局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

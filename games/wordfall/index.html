@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Wordfall 单词流星雨：击碎坠落的单词，连击、Boss、错词回收，一款零依赖的背单词街机游戏。">
+  <title>Wordfall · 单词流星雨</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23a78bfa'/%3E%3Cstop offset='.75' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%23221650'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-app-ready="0">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main id="app">
+    <section id="screen-menu" class="screen is-active" aria-label="游戏大厅">
+      <header class="topbar">
+        <a class="brand" href="../../" aria-label="返回单词宇宙">
+          <span class="brand-orb" aria-hidden="true"></span>
+          <span>WORDFALL</span>
+        </a>
+        <a class="icon-btn" href="../../" aria-label="返回游戏库" title="返回游戏库">⌂</a>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btn-help-menu" aria-label="玩法说明" title="玩法说明">?</button>
+          <button class="icon-btn" id="btn-sound-menu" aria-label="切换音效" title="音效">🔊</button>
+        </div>
+      </header>
+
+      <div class="menu-hero">
+        <p class="eyebrow">Vocabulary Arcade · <span id="menu-word-count">194</span> Words</p>
+        <h1>单词<span class="grad">流星雨</span></h1>
+        <p class="lead">守住星球，击碎每一个坠落的单词。连击越高，分数越狂。</p>
+        <div class="stat-strip" aria-label="累计数据">
+          <div><b id="menu-correct">0</b><span>累计答对</span></div>
+          <div><b id="menu-accuracy">—</b><span>历史正确率</span></div>
+          <div><b id="menu-mistakes">0</b><span>待复习错词</span></div>
+          <div><b id="menu-games">0</b><span>已进行对局</span></div>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card mode-campaign" data-mode="campaign">
+          <span class="mode-icon" aria-hidden="true">☄️</span>
+          <span class="mode-tag">无尽波次</span>
+          <h2>星域远征</h2>
+          <p>守住三颗心，穿过一波又一波流星，在第 5 波迎战虚空吞噬者。</p>
+          <span class="mode-record">最佳 <b data-best="campaign-score">0</b> 分 · 第 <b data-best="campaign-wave">0</b> 波</span>
+          <span class="mode-cta">开始远征 →</span>
+        </button>
+
+        <button class="mode-card mode-sprint" data-mode="sprint">
+          <span class="mode-icon" aria-hidden="true">⚡</span>
+          <span class="mode-tag">60 秒</span>
+          <h2>极速冲刺</h2>
+          <p>六十秒，能答多少答多少。答错扣三秒，连击就是你的燃料。</p>
+          <span class="mode-record">最佳 <b data-best="sprint-score">0</b> 分 · 最高 <b data-best="sprint-combo">0</b> 连击</span>
+          <span class="mode-cta">开始冲刺 →</span>
+        </button>
+
+        <button class="mode-card mode-review" data-mode="review" id="mode-review">
+          <span class="mode-icon" aria-hidden="true">🧠</span>
+          <span class="mode-tag">错词本</span>
+          <h2>错词回收</h2>
+          <p>只练你答错过的词。每答对一次，就把它从记忆黑洞里救回来。</p>
+          <span class="mode-record"><b id="review-count">0</b> 个错词待回收 · 已清空 <b id="review-cleared">0</b> 个</span>
+          <span class="mode-cta">开始复习 →</span>
+        </button>
+      </div>
+
+      <div class="quick-rules" aria-label="快速上手">
+        <div><span>01</span><p><b>看流星</b>英文单词会从星空中坠落。</p></div>
+        <div><span>02</span><p><b>选释义</b>在落地前点出正确的中文。</p></div>
+        <div><span>03</span><p><b>攒连击</b>每 5 连击提升分数倍率。</p></div>
+      </div>
+
+      <footer class="menu-footer">
+        <span>本地存档 · 离线可玩 · <kbd>1</kbd>–<kbd>4</kbd> 选择 · <kbd>空格</kbd> 暂停</span>
+        <button class="text-btn" id="btn-reset">清空本地存档</button>
+      </footer>
+    </section>
+
+    <section id="screen-game" class="screen" aria-label="游戏">
+      <header class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停游戏" title="暂停">Ⅱ</button>
+        <div class="hud-cell"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-cell hud-combo" id="combo-cell"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-cell"><span id="hud-wave-label">波次</span><b id="hud-wave">1</b></div>
+        <div class="hud-hearts" id="hud-hearts" aria-label="生命值"></div>
+        <div class="hud-timer" id="sprint-timer" hidden><span>剩余</span><b id="sprint-left">60.0</b></div>
+      </header>
+
+      <div class="boss-bar" id="boss-bar" hidden>
+        <div class="boss-name"><span>☠ 虚空吞噬者</span><b id="boss-hp-text">7 / 7</b></div>
+        <div class="boss-track"><div id="boss-fill"></div></div>
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="fall-layer" id="fall-layer">
+          <div class="meteor" id="meteor">
+            <div class="meteor-tail" aria-hidden="true"></div>
+            <div class="meteor-body">
+              <div class="word-line">
+                <span class="word" id="word-text">word</span>
+                <button class="speak-btn" id="btn-speak" aria-label="朗读单词" title="朗读单词">🔊</button>
+              </div>
+              <div class="word-hint" id="word-hint">选择正确的中文释义</div>
+              <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="planet" aria-hidden="true">
+          <div class="planet-glow"></div>
+          <div class="planet-surface"></div>
+          <div class="planet-ring"></div>
+        </div>
+
+        <div class="float-score" id="float-score" aria-live="polite"></div>
+        <div class="feedback-tag" id="feedback-tag"></div>
+      </div>
+
+      <div class="options" id="options" role="group" aria-label="选择中文释义"></div>
+
+      <div class="ability-row">
+        <button class="ability" id="btn-freeze" title="冻结坠落 4 秒（F）"><span aria-hidden="true">❄️</span> 冻结 <kbd>F</kbd><b id="freeze-count">1</b></button>
+        <button class="ability" id="btn-hint" title="排除两个错误选项（H）"><span aria-hidden="true">💡</span> 灵感 <kbd>H</kbd><b id="hint-count">1</b></button>
+        <span class="ability-tip">保住连击，别让流星落地</span>
+      </div>
+
+      <div class="pause-overlay" id="pause-overlay" hidden>
+        <div class="pause-panel" role="dialog" aria-modal="true" aria-label="游戏暂停">
+          <p class="eyebrow">Paused</p>
+          <h2>喘口气</h2>
+          <p class="muted">计时已暂停。准备好就继续。</p>
+          <button class="primary-btn" id="btn-resume">继续游戏</button>
+          <button class="ghost-btn" id="btn-quit">结束本局</button>
+          <button class="text-btn" id="btn-help-game">玩法说明</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-over" class="screen" aria-label="本局结算">
+      <div class="over-panel">
+        <p class="eyebrow" id="over-eyebrow">Run Complete</p>
+        <h2 id="over-title">星域失守</h2>
+        <p class="over-sub" id="over-sub">流星击穿了最后一道防线。</p>
+
+        <div class="over-score">
+          <span>本局得分</span>
+          <b id="over-score">0</b>
+          <em id="new-best" hidden>New Best</em>
+        </div>
+
+        <div class="over-stats">
+          <div><b id="over-wave">1</b><span>抵达波次</span></div>
+          <div><b id="over-acc">0%</b><span>正确率</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+          <div><b id="over-correct">0</b><span>答对题数</span></div>
+        </div>
+
+        <div class="review-block" id="review-block" hidden>
+          <h3>本局错词 <span>点喇叭跟读</span></h3>
+          <ul id="over-mistakes"></ul>
+        </div>
+
+        <div class="over-actions">
+          <button class="primary-btn" id="btn-again">再来一局</button>
+          <button class="ghost-btn" id="btn-menu">返回大厅</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+    <form method="dialog"><button class="dialog-close" aria-label="关闭玩法说明">✕</button></form>
+    <p class="eyebrow">How to play</p>
+    <h2 id="help-title">守住星球</h2>
+    <ol>
+      <li>英文单词会乘着流星坠落。从四张卡片里选出正确的中文释义。</li>
+      <li>答对得分并累积连击。每 5 连击提升 0.5 倍分数，最高 4 倍。</li>
+      <li>答错或超时会损失一颗心。每 7 题出现金色流星，分数翻倍。</li>
+      <li>每 5 波是 Boss 波。答对造成伤害，击败后回复一颗心。</li>
+      <li><kbd>1</kbd>–<kbd>4</kbd> 选答案，<kbd>F</kbd> 冻结，<kbd>H</kbd> 灵感，<kbd>空格</kbd> 暂停。</li>
+    </ol>
+    <p class="muted">答错的词会自动进入错词本，随时用「错词回收」复习。所有成绩只保存在这台设备的浏览器里。</p>
+    <form method="dialog"><button class="primary-btn">明白了</button></form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

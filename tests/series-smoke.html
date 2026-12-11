@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Wordverse series smoke test</title>
+  <style>
+    body { font-family: ui-monospace, monospace; background: #0b0e14; color: #dbe4ff; padding: 16px; }
+    iframe { position: fixed; right: 0; bottom: 0; width: 1100px; height: 800px; opacity: .06; pointer-events: none; border: 0; }
+    pre { white-space: pre-wrap; font-size: 12px; line-height: 1.65; }
+    .pass { color: #34d399; } .fail { color: #fb7185; }
+  </style>
+</head>
+<body>
+  <h1>Wordverse series smoke test</h1>
+  <pre id="result">running…</pre>
+  <script type="module">
+    import { WORDS } from '../shared/words.js';
+
+    const lines = [];
+    const errors = [];
+    let failed = false;
+
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const check = (name, condition, extra = '') => {
+      if (!condition) failed = true;
+      lines.push(`${condition ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`);
+    };
+    const byZh = (zh) => WORDS.find((word) => word.zh === zh);
+    const text = (el) => (el?.textContent || '').trim();
+
+    async function load(path) {
+      const frame = document.createElement('iframe');
+      frame.src = path;
+      document.body.append(frame);
+      await new Promise((resolve, reject) => {
+        frame.addEventListener('load', resolve, { once: true });
+        setTimeout(() => reject(new Error(`iframe timeout: ${path}`)), 5000);
+      });
+      frame.contentWindow.addEventListener('error', (event) => errors.push(`${path}: ${event.message}`));
+      frame.contentWindow.addEventListener('unhandledrejection', (event) => errors.push(`${path}: ${event.reason}`));
+      await wait(260);
+      return frame;
+    }
+
+    async function start(path) {
+      const frame = await load(path);
+      const doc = frame.contentDocument;
+      const button = doc.getElementById('btn-start');
+      check(`${path} start button`, Boolean(button));
+      button?.click();
+      await wait(420);
+      check(`${path} play screen`, doc.getElementById('screen-play')?.classList.contains('active'));
+      return { frame, doc };
+    }
+
+    function optionByText(doc, selector, value) {
+      return [...doc.querySelectorAll(selector)].find((el) => text(el) === value);
+    }
+
+    async function testWordfall() {
+      const frame = await load('../games/wordfall/');
+      const doc = frame.contentDocument;
+      const mode = doc.querySelector('.mode-card[data-mode="campaign"]');
+      check('wordfall campaign card', Boolean(mode));
+      mode?.click();
+      await wait(500);
+      check('wordfall game screen', doc.getElementById('screen-game')?.classList.contains('is-active'));
+      const word = text(doc.getElementById('word-text'));
+      const entry = WORDS.find((item) => item.en === word);
+      check('wordfall question word', Boolean(entry), word);
+      check('wordfall four options', doc.querySelectorAll('#options .opt').length === 4);
+      if (entry) [...doc.querySelectorAll('#options .opt')].find((el) => text(el).endsWith(entry.zh))?.click();
+      await wait(180);
+      check('wordfall correct answer scores', text(doc.getElementById('hud-score')) !== '0', text(doc.getElementById('hud-score')));
+      frame.remove();
+    }
+
+    async function testMatch() {
+      const { frame, doc } = await start('../games/match/');
+      check('match 16 cards', doc.querySelectorAll('.card').length === 16);
+      doc.querySelector('.card')?.click();
+      await wait(120);
+      check('match card flips', doc.querySelectorAll('.card.flipped').length === 1);
+      frame.remove();
+    }
+
+    async function testSpell() {
+      const { frame, doc } = await start('../games/spell/');
+      const entry = byZh(text(doc.getElementById('prompt-zh')));
+      check('spell prompt maps to word', Boolean(entry), text(doc.getElementById('prompt-zh')));
+      if (entry) {
+        doc.getElementById('answer-input').value = entry.en;
+        doc.getElementById('btn-submit').click();
+      }
+      await wait(280);
+      check('spell correct answer scores', text(doc.getElementById('hud-score')) !== '0', text(doc.getElementById('hud-score')));
+      frame.remove();
+    }
+
+    async function testSnake() {
+      const { frame, doc } = await start('../games/snake/');
+      const canvas = doc.getElementById('snake-canvas');
+      check('snake canvas sized', canvas.width > 100 && canvas.height > 100, `${canvas.width}x${canvas.height}`);
+      check('snake four numbered orbs', doc.querySelectorAll('.legend-item').length === 4);
+      check('snake target shown', text(doc.getElementById('hud-target')).length > 0);
+      doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      await wait(260);
+      check('snake still running', doc.getElementById('screen-play')?.classList.contains('active'));
+      frame.remove();
+    }
+
+    async function testBingo() {
+      const { frame, doc } = await start('../games/bingo/');
+      check('bingo 25 cells', doc.querySelectorAll('.bingo-cell').length === 25);
+      const entry = byZh(text(doc.getElementById('call-zh')));
+      check('bingo target maps to word', Boolean(entry), text(doc.getElementById('call-zh')));
+      if (entry) optionByText(doc, '.bingo-cell', entry.en)?.click();
+      await wait(160);
+      check('bingo marks correct cell', doc.querySelectorAll('.bingo-cell.marked').length >= 2);
+      frame.remove();
+    }
+
+    async function testDuel() {
+      const { frame, doc } = await start('../games/duel/');
+      const entry = WORDS.find((item) => item.en === text(doc.getElementById('question-word')));
+      check('duel question word', Boolean(entry));
+      check('duel four options', doc.querySelectorAll('#options .opt').length === 4);
+      if (entry) optionByText(doc, '#options .opt', entry.zh)?.click();
+      await wait(180);
+      check('duel correct answer damages enemy', text(doc.getElementById('enemy-hp-text')) !== '36 / 36', text(doc.getElementById('enemy-hp-text')));
+      frame.remove();
+    }
+
+    async function testAnagram() {
+      const { frame, doc } = await start('../games/anagram/');
+      const entry = byZh(text(doc.getElementById('forge-zh')));
+      check('anagram prompt maps to word', Boolean(entry), text(doc.getElementById('forge-zh')));
+      if (entry) {
+        for (const char of entry.en.toUpperCase()) {
+          const tile = [...doc.querySelectorAll('.letter-tile:not(.used)')].find((el) => text(el) === char);
+          if (!tile) {
+            check(`anagram tile ${char}`, false);
+            break;
+          }
+          tile.click();
+          await wait(35);
+        }
+      }
+      await wait(420);
+      check('anagram correct answer scores', text(doc.getElementById('hud-score')) !== '0', text(doc.getElementById('hud-score')));
+      frame.remove();
+    }
+
+    async function testRace() {
+      const { frame, doc } = await start('../games/race/');
+      const entry = WORDS.find((item) => item.en === text(doc.getElementById('race-word')));
+      check('race question word', Boolean(entry));
+      if (entry) optionByText(doc, '.race-options .opt', entry.zh)?.click();
+      await wait(160);
+      check('race correct answer moves car', text(doc.getElementById('hud-distance')) !== '0m', text(doc.getElementById('hud-distance')));
+      frame.remove();
+    }
+
+    async function testSearch() {
+      const { frame, doc } = await start('../games/search/');
+      check('search 100 cells', doc.querySelectorAll('.grid-cell').length === 100);
+      check('search six words', doc.querySelectorAll('.word-list li').length === 6);
+      const entry = byZh(text(doc.getElementById('target-zh')));
+      check('search target maps to word', Boolean(entry), text(doc.getElementById('target-zh')));
+      if (entry) {
+        const cells = [...doc.querySelectorAll('.grid-cell')];
+        const at = (x, y) => cells.find((cell) => Number(cell.dataset.x) === x && Number(cell.dataset.y) === y);
+        const letter = (x, y) => at(x, y)?.textContent || '';
+        const dirs = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]];
+        let start = null;
+        let end = null;
+        for (let y = 0; y < 10 && !start; y += 1) {
+          for (let x = 0; x < 10 && !start; x += 1) {
+            for (const [dx, dy] of dirs) {
+              let word = '';
+              for (let i = 0; i < entry.en.length; i += 1) word += letter(x + dx * i, y + dy * i);
+              if (word === entry.en.toUpperCase()) {
+                start = { x, y };
+                end = { x: x + dx * (entry.en.length - 1), y: y + dy * (entry.en.length - 1) };
+                break;
+              }
+            }
+          }
+        }
+        check('search word exists in grid', Boolean(start), entry.en);
+        if (start) {
+          const startEl = at(start.x, start.y);
+          const endEl = at(end.x, end.y);
+          startEl.scrollIntoView({ block: 'center', inline: 'center' });
+          await wait(80);
+          const rect = startEl.getBoundingClientRect();
+          const endRect = endEl.getBoundingClientRect();
+          startEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }));
+          endEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX: endRect.left + endRect.width / 2, clientY: endRect.top + endRect.height / 2 }));
+          frame.contentWindow.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
+          await wait(240);
+          check('search finds target word', text(doc.getElementById('hud-found')) !== '0/6', text(doc.getElementById('hud-found')));
+        }
+      }
+      frame.remove();
+    }
+
+    async function testDetective() {
+      const { frame, doc } = await start('../games/detective/');
+      const firstClue = text(doc.querySelector('.clue-item'));
+      check('detective shows first clue', firstClue.startsWith('释义：'), firstClue);
+      check('detective four suspects', doc.querySelectorAll('.suspect').length === 4);
+      const zh = firstClue.replace('释义：', '').trim();
+      const entry = byZh(zh);
+      check('detective clue maps to word', Boolean(entry), zh);
+      if (entry) [...doc.querySelectorAll('.suspect')].find((el) => text(el.querySelector('b')) === entry.en)?.click();
+      await wait(180);
+      check('detective correct accusation scores', text(doc.getElementById('hud-score')) !== '0', text(doc.getElementById('hud-score')));
+      frame.remove();
+    }
+
+    async function testHub() {
+      const frame = await load('../');
+      const doc = frame.contentDocument;
+      check('hub has 10 game cards', doc.querySelectorAll('.game-card').length === 10);
+      check('hub has filters', doc.querySelectorAll('.filter').length === 6);
+      check('hub daily word', text(doc.getElementById('daily-word')).length > 0);
+      doc.querySelector('[data-filter="action"]')?.click();
+      await wait(80);
+      const visible = [...doc.querySelectorAll('.game-card')].filter((card) => !card.hidden).length;
+      check('hub action filter shows 2 games', visible === 2, String(visible));
+      doc.querySelector('[data-filter="all"]')?.click();
+      await wait(80);
+      check('hub reset filter shows 10 games', [...doc.querySelectorAll('.game-card')].filter((card) => !card.hidden).length === 10);
+      frame.remove();
+    }
+
+    async function run() {
+      await testHub();
+      await testWordfall();
+      await testMatch();
+      await testSpell();
+      await testSnake();
+      await testBingo();
+      await testDuel();
+      await testAnagram();
+      await testRace();
+      await testSearch();
+      await testDetective();
+      check('no runtime errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+      document.body.dataset.result = failed ? 'FAIL' : 'PASS';
+      document.title = failed ? 'SERIES SMOKE FAIL' : 'SERIES SMOKE PASS';
+      document.getElementById('result').innerHTML = lines
+        .map((line) => `<span class="${line.startsWith('PASS') ? 'pass' : 'fail'}">${line}</span>`)
+        .join('\n');
+    }
+
+    run().catch((error) => {
+      failed = true;
+      lines.push(`FAIL  uncaught: ${error?.stack || error}`);
+      document.body.dataset.result = 'FAIL';
+      document.title = 'SERIES SMOKE FAIL';
+      document.getElementById('result').textContent = lines.join('\n');
+    });
+  </script>
+</body>
+</html>

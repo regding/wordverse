@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Word Match 词义连连看：翻牌配对英文与中文，限时连击记忆挑战。">
+  <title>词义连连看 · Word Match</title>
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body style="--accent: #34d399; --accent-2: #22d3ee">
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../../"><span class="brand-orb"></span><span>WORDVERSE</span></a>
+      <a class="back-link" href="../../">← 游戏库</a>
+      <div class="top-actions">
+        <span class="game-chip">Game 02</span>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="screen active center-screen" id="screen-intro">
+      <p class="eyebrow">Memory · Match</p>
+      <h1>词义<span class="grad">连连看</span></h1>
+      <p class="lead">翻开卡片，把英文单词和它的中文释义配成一对。记住位置，连续配对会翻倍得分。</p>
+      <div class="stat-strip">
+        <div><b id="best-score">0</b><span>最佳分数</span></div>
+        <div><b id="plays">0</b><span>已玩局数</span></div>
+        <div><b>90s</b><span>每局时间</span></div>
+      </div>
+      <div class="rules panel">
+        <div><b>01</b><p>点击两张卡片，配对英文与中文。</p></div>
+        <div><b>02</b><p>配对成功 +1.5 秒，失误 -1.5 秒。</p></div>
+        <div><b>03</b><p>清空整块词板，立刻刷新并奖励 12 秒。</p></div>
+      </div>
+      <button class="primary-btn start-btn" id="btn-start">开始翻牌</button>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+        <div class="hud-item"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-item hot"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-item"><span>词板</span><b id="hud-round">1</b></div>
+        <div class="hud-item"><span>配对</span><b id="hud-pairs">0/8</b></div>
+        <div class="hud-hearts"><b id="hud-time">90.0</b><span>秒</span></div>
+      </div>
+      <div class="timer-bar match-timer"><div class="bar-fill" id="time-fill"></div></div>
+      <div class="board" id="board" aria-label="记忆配对词板"></div>
+      <p class="board-hint" id="board-hint">点击两张卡片开始配对</p>
+    </section>
+
+    <section class="screen" id="screen-over">
+      <div class="result-card">
+        <p class="eyebrow">Board Complete</p>
+        <h2 id="over-title">时间到</h2>
+        <p class="result-sub" id="over-sub">记忆的极限，再来一次。</p>
+        <div class="result-score"><span>本局得分</span><b id="over-score">0</b><em id="new-best" hidden>New Best</em></div>
+        <div class="result-grid">
+          <div><b id="over-round">0</b><span>清空词板</span></div>
+          <div><b id="over-pairs">0</b><span>配对成功</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+          <div><b id="over-acc">0%</b><span>配对准确率</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btn-again">再来一局</button>
+          <a class="ghost-btn" href="../../">返回游戏库</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="overlay-panel">
+      <p class="eyebrow">Paused</p>
+      <h2>暂停</h2>
+      <p class="muted">计时已暂停。准备好就继续。</p>
+      <button class="primary-btn" id="btn-resume">继续游戏</button>
+      <button class="ghost-btn" id="btn-quit">结束本局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

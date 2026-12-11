@@ -1,0 +1,19 @@
+{
+  "name": "wordverse",
+  "version": "1.0.0",
+  "description": "Wordverse · 单词宇宙 — ten zero-dependency vocabulary mini-games.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "serve": "python -m http.server 8082"
+  },
+  "keywords": [
+    "vocabulary",
+    "game",
+    "english",
+    "learning",
+    "canvas"
+  ],
+  "license": "MIT"
+}

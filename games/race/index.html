@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Word Race 词速赛车：答对加速，答错被反超，和 AI 抢第一个冲线。">
+  <title>词速赛车 · Word Race</title>
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body style="--accent: #f59e0b; --accent-2: #22d3ee">
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../../"><span class="brand-orb"></span><span>WORDVERSE</span></a>
+      <a class="back-link" href="../../">← 游戏库</a>
+      <div class="top-actions">
+        <span class="game-chip">Game 08</span>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="screen active center-screen" id="screen-intro">
+      <p class="eyebrow">Race · Reflex</p>
+      <h1>词速<span class="grad">赛车</span></h1>
+      <p class="lead">答对加速，答错被反超。和 AI 赛车手抢第一个冲过 1000 米终点线。</p>
+      <div class="stat-strip">
+        <div><b id="best-score">0</b><span>最佳分数</span></div>
+        <div><b id="plays">0</b><span>已玩局数</span></div>
+        <div><b>1000m</b><span>赛道长度</span></div>
+      </div>
+      <div class="rules panel">
+        <div><b>01</b><p>答对加速前进，连击越高冲得越远。</p></div>
+        <div><b>02</b><p>答错后退 35 米，对手还会额外前进。</p></div>
+        <div><b>03</b><p>对手不会等你。先到 1000 米的人赢。</p></div>
+      </div>
+      <button class="primary-btn start-btn" id="btn-start">踩下油门</button>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+        <div class="hud-item"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-item hot"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-item"><span>你</span><b id="hud-distance">0m</b></div>
+        <div class="hud-item"><span>对手</span><b id="hud-rival">0m</b></div>
+      </div>
+
+      <div class="track-panel">
+        <div class="track" id="track">
+          <div class="lane lane-player">
+            <span class="car player-car" id="player-car">🏎️</span>
+          </div>
+          <div class="lane lane-rival">
+            <span class="car rival-car" id="rival-car">🚙</span>
+          </div>
+          <div class="finish-line"></div>
+          <div class="track-distance" id="track-distance">0 / 1000 m</div>
+        </div>
+        <div class="race-status" id="race-status">比赛开始，答对就加速！</div>
+      </div>
+
+      <div class="race-question">
+        <div class="race-q-head"><span id="race-q-label">选择正确的中文释义</span><span id="race-timer">12.0s</span></div>
+        <h2 id="race-word">word</h2>
+        <div class="race-options" id="race-options"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-over">
+      <div class="result-card">
+        <p class="eyebrow">Race Complete</p>
+        <h2 id="over-title">冲线！</h2>
+        <p class="result-sub" id="over-sub">你赢了这场词汇竞速。</p>
+        <div class="result-score"><span>本局得分</span><b id="over-score">0</b><em id="new-best" hidden>New Best</em></div>
+        <div class="result-grid">
+          <div><b id="over-distance">0m</b><span>你的距离</span></div>
+          <div><b id="over-correct">0</b><span>答对题数</span></div>
+          <div><b id="over-acc">0%</b><span>正确率</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btn-again">再跑一场</button>
+          <a class="ghost-btn" href="../../">返回游戏库</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="overlay-panel">
+      <p class="eyebrow">Paused</p>
+      <h2>进站</h2>
+      <p class="muted">对手也停在起跑线旁。</p>
+      <button class="primary-btn" id="btn-resume">继续比赛</button>
+      <button class="ghost-btn" id="btn-quit">结束本局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

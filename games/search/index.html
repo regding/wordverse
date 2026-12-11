@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Word Search 单词猎手：在字母矩阵里拖出与中文释义匹配的英文单词。">
+  <title>单词猎手 · Word Search</title>
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body style="--accent: #60a5fa; --accent-2: #34d399">
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../../"><span class="brand-orb"></span><span>WORDVERSE</span></a>
+      <a class="back-link" href="../../">← 游戏库</a>
+      <div class="top-actions">
+        <span class="game-chip">Game 09</span>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="screen active center-screen" id="screen-intro">
+      <p class="eyebrow">Puzzle · Search</p>
+      <h1>单词<span class="grad">猎手</span></h1>
+      <p class="lead">看中文释义，在字母矩阵里拖出对应的英文单词。八个方向都藏着线索，限时找出全部六个。</p>
+      <div class="stat-strip">
+        <div><b id="best-score">0</b><span>最佳分数</span></div>
+        <div><b id="plays">0</b><span>已玩局数</span></div>
+        <div><b>120s</b><span>每局时间</span></div>
+      </div>
+      <div class="rules panel">
+        <div><b>01</b><p>按住起点字母，拖到终点字母后松开。</p></div>
+        <div><b>02</b><p>横、竖、斜线都可以，正着反着都算。</p></div>
+        <div><b>03</b><p>找对 +4 秒并连击；找错 -2 秒。</p></div>
+      </div>
+      <button class="primary-btn start-btn" id="btn-start">开始搜寻</button>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+        <div class="hud-item"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-item hot"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-item"><span>找到</span><b id="hud-found">0/6</b></div>
+        <div class="hud-hearts"><b id="hud-time">120.0</b><span>秒</span></div>
+      </div>
+      <div class="timer-bar"><div class="bar-fill" id="time-fill"></div></div>
+
+      <div class="search-layout">
+        <div class="grid-wrap">
+          <div class="letter-grid" id="letter-grid" aria-label="字母矩阵"></div>
+        </div>
+        <aside class="search-side">
+          <div class="target-card">
+            <span>当前目标</span>
+            <b id="target-zh">行星</b>
+            <small id="target-hint">拖出对应的英文</small>
+          </div>
+          <ul class="word-list" id="word-list"></ul>
+          <p class="search-tip" id="search-tip">按住字母拖动，松开检验</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-over">
+      <div class="result-card">
+        <p class="eyebrow">Search Report</p>
+        <h2 id="over-title">时间到</h2>
+        <p class="result-sub" id="over-sub">还有单词藏在字母里。</p>
+        <div class="result-score"><span>本局得分</span><b id="over-score">0</b><em id="new-best" hidden>New Best</em></div>
+        <div class="result-grid">
+          <div><b id="over-found">0</b><span>找到单词</span></div>
+          <div><b id="over-acc">0%</b><span>搜寻命中率</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+          <div><b id="over-time">0</b><span>剩余时间</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btn-again">再搜一局</button>
+          <a class="ghost-btn" href="../../">返回游戏库</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="overlay-panel">
+      <p class="eyebrow">Paused</p>
+      <h2>暂停</h2>
+      <p class="muted">字母们都停住了。</p>
+      <button class="primary-btn" id="btn-resume">继续搜寻</button>
+      <button class="ghost-btn" id="btn-quit">结束本局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

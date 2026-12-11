@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060812">
+  <meta name="description" content="Word Snake 贪吃词蛇：操控词蛇，吃掉与中文释义匹配的英文编号。">
+  <title>贪吃词蛇 · Word Snake</title>
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body style="--accent: #22d3ee; --accent-2: #34d399">
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="../../"><span class="brand-orb"></span><span>WORDVERSE</span></a>
+      <a class="back-link" href="../../">← 游戏库</a>
+      <div class="top-actions">
+        <span class="game-chip">Game 04</span>
+        <button class="icon-btn" id="btn-sound" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="screen active center-screen" id="screen-intro">
+      <p class="eyebrow">Arcade · Snake</p>
+      <h1>贪吃<span class="grad">词蛇</span></h1>
+      <p class="lead">操控词蛇，吃掉与中文释义匹配的英文编号。答对变长提速，答错掉一颗心。撞到自己也会掉血。</p>
+      <div class="stat-strip">
+        <div><b id="best-score">0</b><span>最佳分数</span></div>
+        <div><b id="plays">0</b><span>已玩局数</span></div>
+        <div><b>3</b><span>初始生命</span></div>
+      </div>
+      <div class="rules panel">
+        <div><b>01</b><p>方向键 / WASD 转向，手机用方向键或滑动。</p></div>
+        <div><b>02</b><p>吃对编号：加分、变长、提速；吃错：扣心。</p></div>
+        <div><b>03</b><p>四角会穿墙，撞到自己会掉一颗心。</p></div>
+      </div>
+      <button class="primary-btn start-btn" id="btn-start">开始游动</button>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="hud">
+        <button class="icon-btn" id="btn-pause" aria-label="暂停">Ⅱ</button>
+        <div class="hud-item"><span>得分</span><b id="hud-score">0</b></div>
+        <div class="hud-item hot"><span>连击</span><b id="hud-combo">×1</b></div>
+        <div class="hud-item"><span>目标</span><b id="hud-target">行星</b></div>
+        <div class="hud-hearts" id="hud-hearts"></div>
+      </div>
+
+      <div class="snake-wrap">
+        <canvas id="snake-canvas" aria-label="贪吃词蛇游戏区域"></canvas>
+        <div class="snake-legend" id="legend"></div>
+      </div>
+
+      <div class="snake-bottom">
+        <div class="dpad" aria-label="方向控制">
+          <button data-dir="up" aria-label="上">▲</button>
+          <button data-dir="left" aria-label="左">◀</button>
+          <button data-dir="down" aria-label="下">▼</button>
+          <button data-dir="right" aria-label="右">▶</button>
+        </div>
+        <p class="snake-tip">吃对编号变长 · 撞到自己掉心 · 方向键 / WASD</p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-over">
+      <div class="result-card">
+        <p class="eyebrow">Snake Down</p>
+        <h2 id="over-title">词蛇累倒了</h2>
+        <p class="result-sub" id="over-sub">再喂它几个正确的单词。</p>
+        <div class="result-score"><span>本局得分</span><b id="over-score">0</b><em id="new-best" hidden>New Best</em></div>
+        <div class="result-grid">
+          <div><b id="over-correct">0</b><span>吃对单词</span></div>
+          <div><b id="over-wrong">0</b><span>吃错次数</span></div>
+          <div><b id="over-combo">0</b><span>最大连击</span></div>
+          <div><b id="over-length">0</b><span>最终长度</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="primary-btn" id="btn-again">再来一局</button>
+          <a class="ghost-btn" href="../../">返回游戏库</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="overlay-panel">
+      <p class="eyebrow">Paused</p>
+      <h2>暂停</h2>
+      <p class="muted">词蛇在等你。</p>
+      <button class="primary-btn" id="btn-resume">继续游戏</button>
+      <button class="ghost-btn" id="btn-quit">结束本局</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
